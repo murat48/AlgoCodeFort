@@ -1,0 +1,61 @@
+#pragma version 8
+
+// Vulnerable contract for testing AlgoCodeFort
+// This contract demonstrates all 5 vulnerability patterns
+
+txn ApplicationID
+int 0
+==
+bnz creation
+
+// ============================================
+// ALS-003: Missing Access Control
+// ============================================
+// No sender verification before state write!
+byte "balance"
+app_global_get
+int 1000000
++
+
+// ============================================
+// ALS-002: Integer Overflow
+// ============================================
+// No bounds checking on addition!
+store 0
+
+byte "balance"
+load 0
+app_global_put
+
+// ============================================
+// ALS-001: Unchecked External Call
+// ============================================
+itxn_begin
+int pay
+itxn_field TypeEnum
+txn Accounts 1
+itxn_field Receiver
+int 100000
+itxn_field Amount
+itxn_submit
+// Missing assert here!
+
+// ============================================
+// ALS-004: Reentrancy Risk
+// ============================================
+// State modified AFTER external call
+byte "last_payment"
+global LatestTimestamp
+app_global_put
+
+int 1
+return
+
+creation:
+// ============================================
+// ALS-005: Uninitialized State
+// ============================================
+// We read "balance" above but never initialize it!
+int 1
+return
+
